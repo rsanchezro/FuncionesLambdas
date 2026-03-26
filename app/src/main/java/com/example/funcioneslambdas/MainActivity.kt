@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.funcioneslambdas.ui.theme.FuncionesLambdasTheme
@@ -45,7 +46,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun Pantalla(modificador:Modifier) {
-
+    LocalContext.current
     //Defino una función
     val funcion_esprimo:(Int)->Boolean={ numero->
         var es_primo=true
@@ -76,7 +77,12 @@ fun Pantalla(modificador:Modifier) {
     val arrayaleatorios=remember { IntArray(10){(0..1000).random()} }
     var arrayfiltrado by remember { mutableStateOf(IntArray(0)) }
 
-    var seleccionado by remember { mutableStateOf(0) }
+    var seleccionado by remember ({ mutableStateOf(0) })
+
+
+
+
+
 
     Column(
         modifier =modificador
@@ -125,10 +131,10 @@ fun Pantalla(modificador:Modifier) {
         // Botón
         Button(onClick = {
             //FILTRO en funcion del Radio Button seleccionado
-            if(seleccionado==0)
+            when(seleccionado)
             {
-                //filtrar_numeros(arrayaleatorios,funcion_esprimo)
-                arrayfiltrado=filtrar_numeros(arrayaleatorios,{numero->
+                0-> arrayfiltrado=filtrar_numeros(arrayaleatorios)
+                { numero->
                     var es_primo=true
                     //Algoritmo para averiguar si un numero es primo
                     var i=2
@@ -138,8 +144,35 @@ fun Pantalla(modificador:Modifier) {
                         i++
                     }
                     es_primo
-                })
+                }
+                1-> arrayfiltrado=filtrar_numeros(arrayaleatorios)
+                {numero->
+                 //Funcion que debe comprobar si numero es magico
+                 //Declaro variable para almacenar el cubo del numero
+                    var cubo=Math.pow(numero.toDouble() ,3.toDouble()).toInt()
+                    var sum_cubo=0
+                    //Calcular la suma de los digitos del cubo
+                    while(cubo!=0)
+                    {
+                        //Separo un digito del numero
+                        sum_cubo+=(cubo%10)
+                        //Actualizo cociente
+                        cubo/=10
+                    }
+                (sum_cubo==numero)
+
+
+                }
+                2-> arrayfiltrado=filtrar_numeros(arrayaleatorios)
+                {numero->
+                    //Dar la vuelta a las cifras
+                    var numero_alreves=numero.toString().reversed().toInt()
+                    (numero==numero_alreves)
+                }
             }
+
+
+
 
 
         }) {
@@ -149,7 +182,7 @@ fun Pantalla(modificador:Modifier) {
         Spacer(modifier = Modifier.height(16.dp))
 
         // Texto inferior
-        Text(text = "Array filtrado:${arrayfiltrado.joinToString { "," }}")
+        Text(text = "Array filtrado:${arrayfiltrado.joinToString()}")
     }
 }
 
